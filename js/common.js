@@ -73,21 +73,10 @@ window.onload = function(){
 	//com.bg.show();
 	//play.init();
 	
-	//开始对弈
-	com.get("playBtn").addEventListener("click", function(e) {
+	//开始本地双人对弈
+	com.get("indexPlay").addEventListener("click", function(e) {
 		play.isPlay=true ;
-		var depth = parseInt(getRadioValue("depth"), 10) || 3;
-
-		play.init( depth );
-		com.get("chessBox").style.display = "block";
-		com.get("menuBox").style.display = "none";
-	})
-	
-	//开始挑战
-	com.get("clasliBtn").addEventListener("click", function(e) {
-		play.isPlay=true ;
-		var clasli = parseInt(getRadioValue("clasli"), 10) || 0;
-		play.init( 4, com.clasli[clasli].map );
+		play.init();
 		com.get("chessBox").style.display = "block";
 		com.get("menuBox").style.display = "none";
 	})
@@ -102,44 +91,14 @@ window.onload = function(){
 		com.get("chessBox").style.display = "none";
 		com.get("menuBox").style.display = "block";
 		com.get("indexBox").style.display = "block";
-		com.get("menuQj").style.display = "none";
-		com.get("menuDy").style.display = "none";
-	})
-	
-	//返回
-	com.get("menuFh").addEventListener("click", function(e) {
-		com.get("indexBox").style.display = "block";
-		com.get("menuQj").style.display = "none";
-		com.get("menuDy").style.display = "none";
-	})
-	
-	//返回关闭
-	com.get("menuGb").addEventListener("click", function(e) {
-		com.get("indexBox").style.display = "block";
-		com.get("menuQj").style.display = "none";
-		com.get("menuDy").style.display = "none";
 	})
 	
 	//重新开始棋局
 	com.get("restartBtn").addEventListener("click", function(e) {
 		if (confirm("是否确定要重新开始？")){
 			play.isPlay=true ;
-			play.init( play.depth,play.nowMap );
+			play.init(play.nowMap);
 		}
-	})
-	
-	//人机对弈
-	com.get("indexDy").addEventListener("click", function(e) {
-		com.get("indexBox").style.display = "none";
-		com.get("menuQj").style.display = "none";
-		com.get("menuDy").style.display = "block";
-	})
-	
-	//挑战棋局
-	com.get("indexQj").addEventListener("click", function(e) {
-		com.get("indexBox").style.display = "none";
-		com.get("menuQj").style.display = "block";
-		com.get("menuDy").style.display = "none";
 	})
 
 	//换肤
@@ -150,8 +109,6 @@ window.onload = function(){
 		else if (stype=="stype1") stype="stype3";
 		com.init(stype);
 		com.show();
-		//play.depth = 4;
-		//play.init();
 		document.cookie="stype=" +stype;
 		clearInterval(timer);
 		var i=0;
@@ -159,23 +116,6 @@ window.onload = function(){
 			com.show();
 			if (i++>=5) clearInterval(timer);
 		},2000);
-	})
-	
-	//获取单选框选择的值
-	function getRadioValue (name){
-		var obj = document.getElementsByName(name);
-		//var obj = document.getElementsByTagName("input");
-		for(var i=0; i<obj.length; i ++){
-			if(obj[i].checked){
-				return obj[i].value;
-			}
-		}
-	}
-	
-	com.getData("js/gambit.all.js",
-		function(data){
-		com.gambit=data.split(" ");
-		AI.historyBill = com.gambit;
 	})
 }
 

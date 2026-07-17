@@ -2,10 +2,9 @@
 
 var play = play||{};
 
-play.init = function (depth, map){
+play.init = function (map){
 	var map = map || com.initMap;
-	var depth = depth || 3
-	play.my				=	1;				//玩家方
+	play.my				=	1;				//当前走棋方
 	play.nowMap			=	map;
 	play.map 			=	com.arr2Clone ( map );		//初始化棋盘
 	play.nowManKey		=	false;			//现在要操作的棋子
@@ -16,7 +15,6 @@ play.init = function (depth, map){
 	play.show 			= 	com.show;
 	play.showPane 		= 	com.showPane;
 	play.isOffensive	=	true;			//是否先手
-	play.depth			=	depth;			//搜索深度
 	play.isFoul			=	false;			//是否犯规长将
 	com.pane.isShow		=	 false;			//隐藏方块
 	
@@ -51,12 +49,6 @@ play.init = function (depth, map){
 	
 	//绑定点击事件
 	com.canvas.addEventListener("click",play.clickCanvas)
-	//clearInterval(play.timer);
-	//com.get("autoPlay").addEventListener("click", function(e) {
-		//clearInterval(play.timer);
-		//play.timer = setInterval("play.AIPlay()",1000);
-	//	play.AIPlay()
-	//})
 	/*
 	com.get("offensivePlay").addEventListener("click", function(e) {
 		play.isOffensive=true;
@@ -95,7 +87,7 @@ play.init = function (depth, map){
 
 //悔棋
 play.regret = function (){
-	var map  = com.arr2Clone(com.initMap);
+	var map  = com.arr2Clone(play.nowMap);
 	//初始化所有棋子
 	for (var i=0; i<map.length; i++){
 		for (var n=0; n<map[i].length; n++){
@@ -108,7 +100,6 @@ play.regret = function (){
 		}
 	}
 	var pace= play.pace;
-	pace.pop();
 	pace.pop();
 	
 	for (var i=0; i<pace.length; i++){
@@ -136,7 +127,10 @@ play.regret = function (){
 		//	}
 	}
 	play.map = map;
-	play.my=1;
+	play.my = pace.length % 2 === 0 ? 1 : -1;
+	play.nowManKey = false;
+	com.pane.isShow = false;
+	com.dot.dots = [];
 	play.isPlay=true;
 	com.show();
 }
@@ -169,7 +163,6 @@ play.clickMan = function (key,x,y){
 		if (play.indexOfPs(com.mans[play.nowManKey].ps,[x,y])){
 			man.isShow = false;
 			var pace=com.mans[play.nowManKey].x+""+com.mans[play.nowManKey].y
-			//z(bill.createMove(play.map,man.x,man.y,x,y))
 			delete play.map[com.mans[play.nowManKey].y][com.mans[play.nowManKey].x];
 			play.map[y][x] = play.nowManKey;
 			com.showPane(com.mans[play.nowManKey].x ,com.mans[play.nowManKey].y,x,y)
@@ -183,13 +176,13 @@ play.clickMan = function (key,x,y){
 			com.dot.dots = [];
 			com.show()
 			com.get("clickAudio").play();
-			setTimeout(play.AIPlay,500);
+			play.my = -play.my;
 			if (key == "j0") play.showWin (-1);
 			if (key == "J0") play.showWin (1);
 		}
 	// 选中棋子
 	}else{
-		if (man.my===1){
+		if (man.my===play.my){
 			if (com.mans[play.nowManKey]) com.mans[play.nowManKey].alpha = 1 ;
 			man.alpha = 0.8;
 			com.pane.isShow = false;
@@ -210,7 +203,6 @@ play.clickPoint = function (x,y){
 	if (play.nowManKey){
 		if (play.indexOfPs(com.mans[key].ps,[x,y])){
 			var pace=man.x+""+man.y
-			//z(bill.createMove(play.map,man.x,man.y,x,y))
 			delete play.map[man.y][man.x];
 			play.map[y][x] = key;
 			com.showPane(man.x ,man.y,x,y)
@@ -222,35 +214,11 @@ play.clickPoint = function (x,y){
 			com.dot.dots = [];
 			com.show();
 			com.get("clickAudio").play();
-			setTimeout(play.AIPlay,500);
+			play.my = -play.my;
 		}else{
 			//alert("不能这么走哦！")
 		}
 	}
-	
-}
-
-//Ai自动走棋
-play.AIPlay = function (){
-	//return
-	play.my = -1 ;
-	var pace=AI.init(play.pace.join(""))
-	if (!pace) {
-		play.showWin (1);
-		return ;
-	}
-	play.pace.push(pace.join(""));
-	var key=play.map[pace[1]][pace[0]]
-		play.nowManKey = key;
-	
-	var key=play.map[pace[3]][pace[2]];
-	if (key){
-		play.AIclickMan(key,pace[2],pace[3]);
-	}else {
-		play.AIclickPoint(pace[2],pace[3]);
-	}
-	com.get("clickAudio").play();
-	
 	
 }
 
@@ -264,41 +232,6 @@ play.checkFoul = function(){
 	return false;
 }
 
-
-
-play.AIclickMan = function (key,x,y){
-	var man = com.mans[key];
-	//吃子
-	man.isShow = false;
-	delete play.map[com.mans[play.nowManKey].y][com.mans[play.nowManKey].x];
-	play.map[y][x] = play.nowManKey;
-	play.showPane(com.mans[play.nowManKey].x ,com.mans[play.nowManKey].y,x,y)
-	
-	com.mans[play.nowManKey].x = x;
-	com.mans[play.nowManKey].y = y;
-	play.nowManKey = false;
-	
-	com.show()
-	if (key == "j0") play.showWin (-1);
-	if (key == "J0") play.showWin (1);
-}
-
-play.AIclickPoint = function (x,y){
-	var key=play.nowManKey;
-	var man=com.mans[key];
-	if (play.nowManKey){
-		delete play.map[com.mans[play.nowManKey].y][com.mans[play.nowManKey].x];
-		play.map[y][x] = key;
-		
-		com.showPane(man.x,man.y,x,y)
-	
-		man.x = x;
-		man.y = y;
-		play.nowManKey = false;
-		
-	}
-	com.show();
-}
 
 
 play.indexOfPs = function (ps,xy){
@@ -329,9 +262,9 @@ play.getClickMan = function (e){
 play.showWin = function (my){
 	play.isPlay = false;
 	if (my===1){
-		alert("恭喜你，你赢了！");
+		alert("红方赢了！");
 	}else{
-		alert("很遗憾，你输了！");
+		alert("蓝方赢了！");
 	}
 }
 

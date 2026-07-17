@@ -1,3 +1,7 @@
+pvp: check pvp and pvp-fullscreen branch. tested on android pad.
+
+-----------------
+
 中国象棋 - in html5
 ===========
 
